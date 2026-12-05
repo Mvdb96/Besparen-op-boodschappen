@@ -51,6 +51,7 @@ button.wide{width:100%;padding:14px;font-size:17px;background:var(--pos)}
 #raw{margin-top:8px;font-size:14px;color:var(--mute)}
 .it{display:grid;grid-template-columns:1fr 1fr 1fr 34px;gap:6px 8px;align-items:end;padding:12px 0;border-top:1px dashed var(--line)}
 .it:first-child{margin-top:12px}
+.it input.auto{background:var(--posbg);border-color:#9FD1B6}
 .it .nm{grid-column:1/-1;font-weight:600}
 .it .sv{align-self:center;justify-self:end}
 .x{background:none;color:var(--mute);padding:4px;font-size:22px;line-height:1;align-self:center}
@@ -75,7 +76,7 @@ button.wide{width:100%;padding:14px;font-size:17px;background:var(--pos)}
     <button class="alt" id="export">Back-up opslaan</button>
     <label class="btn alt">Back-up laden<input type="file" id="import" accept="application/json"></label>
   </div>
-  <p class="ver">Bespaarbon versie 4</p>
+  <p class="ver">Bespaarbon versie 5</p>
 </main>
 
 <div id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edtitle">
@@ -94,6 +95,7 @@ button.wide{width:100%;padding:14px;font-size:17px;background:var(--pos)}
     <div class="btns">
       <label class="btn">Foto of bon uploaden<input type="file" id="file" accept="image/*"></label>
       <button class="alt" id="additem">Product toevoegen</button>
+      <button class="alt" id="autofill">Eerdere prijzen invullen</button>
     </div>
     <p id="status" hidden></p>
     <details id="raw" hidden><summary>Wat de app op de bon las</summary><pre id="rawt" style="white-space:pre-wrap;font-size:12px;overflow-x:auto"></pre></details>
@@ -145,6 +147,30 @@ function renderList(){
 $('#list').addEventListener('click',e=>{const r=e.target.closest('.rowb');if(r)openEd(r.dataset.id)});
 $('#list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('rowb')){e.preventDefault();openEd(e.target.dataset.id)}});
 
+/* ---------- prijzen onthouden ---------- */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const sim=(a,b)=>a===b?1:1-lev(a,b)/Math.max(a.length,b.length,1);
+// alle eerder ingevulde prijzen van "elders", uit de opgeslagen bonnen
+function known(){
+ const L=[];
+ S.receipts.forEach(r=>{if(D&&r.id===D.id)return;
+  r.items.forEach(i=>{const k=norm(i.name);if(i.other!=null&&k)L.push({k,s:norm(r.other),d:r.date||'',p:i.other})})});
+ return L;
+}
+// zoekt het best passende product; bij gelijke score telt de nieuwste bon
+function lookup(name,L,store){
+ const k=norm(name),st=norm(store);if(k.length<3)return null;
+ let best=null,bs=0;
+ L.forEach(c=>{if(st&&c.s&&c.s!==st)return;const v=sim(k,c.k);if(v>bs||(v===bs&&best&&c.d>best.d)){bs=v;best=c}});
+ return bs>=.82?best:null;
+}
+function autofill(items){
+ const L=known();let n=0;
+ items.forEach(i=>{if(i.other!=null)return;const m=lookup(i.name,L,D.other);if(m){i.other=m.p;i.auto=1;n++}});
+ return n;
+}
+
 /* ---------- bon-venster ---------- */
 let D=null,isNew=false,dirty=false;
 function openEd(id){
@@ -167,6 +193,7 @@ $('#new').onclick=()=>openEd(null);
 $('#cancel').onclick=()=>{if(dirty&&!confirm('Wijzigingen niet opslaan?'))return;closeEd()};
 $('#save').onclick=()=>{
  D.items=D.items.filter(i=>(i.name&&i.name.trim())||i.paid!=null||i.other!=null);
+ D.items.forEach(i=>delete i.auto);
  const k=S.receipts.findIndex(r=>r.id===D.id);
  if(k>=0)S.receipts[k]=D;else S.receipts.unshift(D);
  S.last={store:D.store,other:D.other};
@@ -178,7 +205,7 @@ $('#del').onclick=()=>{if(!confirm('Deze bon verwijderen?'))return;S.receipts=S.
 function itemHTML(i){return `<div class="it" data-i="${i.id}">
  <input class="nm" data-f="name" value="${esc(i.name)}" placeholder="Productnaam" aria-label="Productnaam">
  <label>Betaald (€)<input inputmode="decimal" data-f="paid" value="${fin(i.paid)}"></label>
- <label>Elders (€)<input inputmode="decimal" data-f="other" value="${fin(i.other)}" placeholder="prijs"></label>
+ <label>Elders (€)<input inputmode="decimal" data-f="other" value="${fin(i.other)}" placeholder="prijs"${i.auto?' class="auto" title="Ingevuld uit een eerdere bon"':''}></label>
  <span class="sv" data-sav="${i.id}"></span>
  <button class="x" data-act="delit" aria-label="Product verwijderen">×</button></div>`}
 function renderItems(){
@@ -193,12 +220,28 @@ function edUpdate(){
 $('#items').addEventListener('input',e=>{
  const row=e.target.closest('.it'),f=e.target.dataset.f;if(!row||!f)return;
  const i=D.items.find(x=>x.id===row.dataset.i);if(!i)return;
- i[f]=f==='name'?e.target.value:num(e.target.value);dirty=true;edUpdate();
+ i[f]=f==='name'?e.target.value:num(e.target.value);dirty=true;
+ if(f==='other'){delete i.auto;e.target.classList.remove('auto')}
+ edUpdate();
 });
 $('#items').addEventListener('click',e=>{
  const a=e.target.closest('[data-act="delit"]');if(!a)return;
  D.items=D.items.filter(x=>x.id!==a.closest('.it').dataset.i);dirty=true;renderItems();
 });
+$('#items').addEventListener('change',e=>{
+ if(e.target.dataset.f!=='name')return;
+ const row=e.target.closest('.it'),i=D.items.find(x=>x.id===row.dataset.i);
+ if(!i||i.other!=null)return;
+ const m=lookup(i.name,known(),D.other);if(!m)return;
+ i.other=m.p;i.auto=1;
+ const o=row.querySelector('[data-f="other"]');o.value=fin(i.other);o.classList.add('auto');o.title='Ingevuld uit een eerdere bon';
+ dirty=true;edUpdate();
+});
+$('#autofill').onclick=()=>{
+ const n=autofill(D.items),st=$('#status');
+ st.hidden=false;st.textContent=n?`${n} ${n===1?'prijs':'prijzen'} ingevuld uit eerdere bonnen. Controleer ze even.`:'Geen passende producten gevonden in eerdere bonnen. Prijzen worden onthouden zodra je een bon opslaat met prijzen van de andere winkel.';
+ if(n){dirty=true;renderItems()}
+};
 $('#additem').onclick=()=>{
  D.items.push({id:uid(),name:'',paid:null,other:null});dirty=true;renderItems();
  const n=$('#items').querySelectorAll('.nm');n[n.length-1].focus();
@@ -265,11 +308,11 @@ $('#file').onchange=async e=>{
   }
   if(!D)return;
   $('#rawt').textContent=text||'(niets gelezen)';$('#raw').hidden=false;
-  D.items.push(...items);dirty=true;
+  const nf=autofill(items);D.items.push(...items);dirty=true;
   const first=(text.split('\n')[0]||'').trim();
   if(!D.store&&/^[A-Za-z][A-Za-z .&'-]{1,24}$/.test(first)){D.store=first.charAt(0).toUpperCase()+first.slice(1).toLowerCase();$('#fstore').value=D.store}
   renderItems();
-  st.textContent=items.length?`${items.length} producten gevonden. Controleer namen en prijzen goed, want een cijfer kan verkeerd gelezen zijn. Vul daarna de prijs van de andere winkel in en tik op Opslaan.`:'Geen producten herkend. Probeer een scherpere foto die recht van boven is genomen, of voeg producten handmatig toe.';
+  st.textContent=items.length?`${items.length} producten gevonden. Controleer namen en prijzen goed, want een cijfer kan verkeerd gelezen zijn. Vul daarna de prijs van de andere winkel in en tik op Opslaan.`+(nf?` ${nf} ${nf===1?'prijs':'prijzen'} van de andere winkel zijn automatisch ingevuld uit eerdere bonnen.`:''):'Geen producten herkend. Probeer een scherpere foto die recht van boven is genomen, of voeg producten handmatig toe.';
  }catch(err){
   st.textContent='Lezen is mislukt ('+(err&&err.message||err)+'). Voor het eerste gebruik heb je internet nodig. Controleer je verbinding en probeer opnieuw.';
  }
