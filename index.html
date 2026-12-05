@@ -12,77 +12,99 @@
 :root{--bg:#EEF0EA;--card:#fff;--ink:#19282C;--mute:#5C6B6F;--line:#D5DAD2;--pos:#17794F;--neg:#B23A30;--posbg:#E3F2EA;--negbg:#F8E6E3}
 *{box-sizing:border-box}
 html{color-scheme:light}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:640px;margin:0 auto;padding:16px 14px 48px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 14px calc(48px + env(safe-area-inset-bottom))}
 h1{font-size:15px;margin:0 0 10px;font-weight:700;color:var(--mute)}
 .total{position:relative;background:var(--card);padding:18px 18px 20px;margin-bottom:26px;border-radius:6px 6px 0 0}
 .total::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:linear-gradient(-45deg,transparent 6px,var(--card) 0) 0 0/12px 12px repeat-x,linear-gradient(45deg,transparent 6px,var(--card) 0) 0 0/12px 12px repeat-x}
-.total .lbl{color:var(--mute);font-size:14px}
+.total .lbl,.total .sub{color:var(--mute);font-size:14px}
 .total .big{font-size:clamp(40px,13vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums;margin:2px 0}
-.big.pos{color:var(--pos)}.big.neg{color:var(--neg)}
-.total .sub{color:var(--mute);font-size:14px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
 label{display:block;font-size:13px;color:var(--mute)}
 input{font:inherit;color:inherit;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:0}
-input:focus-visible,button:focus-visible,summary:focus-visible,.btn:focus-within{outline:3px solid #7CC3A0;outline-offset:1px}
+input:focus-visible,button:focus-visible,.rowb:focus-visible,.btn:focus-within{outline:3px solid #7CC3A0;outline-offset:1px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-button,.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 14px;background:var(--ink);color:#fff;cursor:pointer;display:inline-block;text-align:center}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 14px;background:var(--ink);color:#fff;cursor:pointer;display:inline-block;text-align:center;position:relative}
 button.alt,.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.wide{width:100%;padding:14px;font-size:17px;background:var(--pos)}
 .btn input{position:absolute;opacity:0;width:1px;height:1px}
-#status{margin:12px 0 0;font-size:14px;color:var(--mute)}
-.bon{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
-.bon>summary{list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
-.bon>summary::-webkit-details-marker{display:none}
-.bn small{display:block;color:var(--mute);font-weight:400}
-.rs{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pos{color:var(--pos)}.neg{color:var(--neg)}
-.bd{padding:0 14px 14px;border-top:1px solid var(--line)}
-.meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 0}
-.it{display:grid;grid-template-columns:1fr 1fr 1fr 34px;gap:6px 8px;align-items:end;padding:10px 0;border-top:1px dashed var(--line)}
-.it .nm{grid-column:1/-1;font-weight:600}
-.it input{font-variant-numeric:tabular-nums}
-.sv{align-self:center;justify-self:end;font-weight:700;font-size:14px;padding:4px 8px;border-radius:99px;min-height:26px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rowb{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;cursor:pointer}
+.bn small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.nums{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-variant-numeric:tabular-nums}
+.amt{font-weight:700}
+.nv{color:var(--mute);font-size:13px}
+.sv{font-weight:700;font-size:14px;padding:3px 8px;border-radius:99px;min-height:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sv.pos{background:var(--posbg)}.sv.neg{background:var(--negbg)}
-.x{background:none;color:var(--mute);padding:4px;font-size:22px;line-height:1;align-self:center}
 .leeg{color:var(--mute);text-align:center;padding:24px 8px}
 .foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:24px}
 .foot .btn,.foot button{font-size:14px;padding:9px 12px}
-@media (max-width:420px){.meta{grid-template-columns:1fr 1fr}.meta label:first-child{grid-column:1/-1}}
+.ver{text-align:center;color:var(--mute);font-size:12px;margin-top:16px}
+/* bon-venster */
+#ed{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column}
+#ed[hidden]{display:none}
+.edbar{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+.edbar b{text-align:center}
+.edbody{flex:1;overflow-y:auto;padding:14px;max-width:640px;width:100%;margin:0 auto}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.meta label:last-child{grid-column:1/-1}
+#status{margin:12px 0 0;font-size:14px;color:var(--mute)}
+#raw{margin-top:8px;font-size:14px;color:var(--mute)}
+.it{display:grid;grid-template-columns:1fr 1fr 1fr 34px;gap:6px 8px;align-items:end;padding:12px 0;border-top:1px dashed var(--line)}
+.it:first-child{margin-top:12px}
+.it .nm{grid-column:1/-1;font-weight:600}
+.it .sv{align-self:center;justify-self:end}
+.x{background:none;color:var(--mute);padding:4px;font-size:22px;line-height:1;align-self:center}
+.sumbar{display:flex;justify-content:space-between;gap:12px;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+.sumbar small{display:block;color:var(--mute);font-size:13px}
+.sumbar b{font-size:20px}
+.sumbar div:last-child{text-align:right}
 </style>
 </head>
 <body>
-<main>
+<main id="home">
   <h1>Bespaarbon</h1>
   <section class="total" aria-live="polite">
     <div class="lbl">Totaal bespaard</div>
     <div class="big" id="tot">€0,00</div>
     <div class="sub" id="sub">Nog niets vergeleken</div>
   </section>
-
-  <section class="panel">
-    <div class="row2">
-      <label>Gekocht bij<input id="store" list="winkels" placeholder="bijv. Lidl" autocomplete="off"></label>
-      <label>Vergelijken met<input id="other" list="winkels" placeholder="bijv. Albert Heijn" autocomplete="off"></label>
-    </div>
-    <datalist id="winkels"><option>Albert Heijn<option>Jumbo<option>Lidl<option>Aldi<option>Plus<option>Dirk<option>Coop<option>Hoogvliet<option>Vomar<option>Spar</datalist>
-    <div class="btns">
-      <label class="btn">Foto of bon uploaden<input type="file" id="file" accept="image/*"></label>
-      <button class="alt" id="manual">Handmatig toevoegen</button>
-    </div>
-    <p id="status" hidden></p>
-    <details id="raw" hidden><summary>Wat de app op de bon las</summary><pre id="rawt" style="white-space:pre-wrap;font-size:12px;overflow-x:auto"></pre></details>
-  </section>
-
-  <div id="bonnen"></div>
-
+  <button class="wide" id="new">Nieuwe bon toevoegen</button>
+  <div id="list"></div>
   <div class="foot">
     <button class="alt" id="install" hidden>App installeren</button>
     <button class="alt" id="export">Back-up opslaan</button>
     <label class="btn alt">Back-up laden<input type="file" id="import" accept="application/json"></label>
   </div>
-  <p style="text-align:center;color:var(--mute);font-size:12px;margin-top:16px">Bespaarbon versie 3</p>
+  <p class="ver">Bespaarbon versie 4</p>
 </main>
+
+<div id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edtitle">
+  <div class="edbar">
+    <button class="alt" id="cancel">Sluiten</button>
+    <b id="edtitle">Nieuwe bon</b>
+    <button id="save">Opslaan</button>
+  </div>
+  <div class="edbody">
+    <div class="meta">
+      <label>Gekocht bij<input id="fstore" list="winkels" placeholder="bijv. Lidl" autocomplete="off"></label>
+      <label>Vergelijken met<input id="fother" list="winkels" placeholder="bijv. Albert Heijn" autocomplete="off"></label>
+      <label>Datum<input type="date" id="fdate"></label>
+    </div>
+    <datalist id="winkels"><option>Albert Heijn<option>Jumbo<option>Lidl<option>Aldi<option>Plus<option>Dirk<option>Coop<option>Hoogvliet<option>Vomar<option>Spar</datalist>
+    <div class="btns">
+      <label class="btn">Foto of bon uploaden<input type="file" id="file" accept="image/*"></label>
+      <button class="alt" id="additem">Product toevoegen</button>
+    </div>
+    <p id="status" hidden></p>
+    <details id="raw" hidden><summary>Wat de app op de bon las</summary><pre id="rawt" style="white-space:pre-wrap;font-size:12px;overflow-x:auto"></pre></details>
+    <div id="items"></div>
+    <div class="btns"><button class="alt" id="del">Bon verwijderen</button></div>
+  </div>
+  <div class="sumbar">
+    <div><small>Totaalbedrag</small><b id="sumpaid">€0,00</b></div>
+    <div><small>Besparing</small><b id="sumsav">–</b></div>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
@@ -92,88 +114,95 @@ const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?nul
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fin=v=>v==null?'':String(v).replace('.',',');
-const sav=i=>(i.paid!=null&&i.other!=null)?Math.round((i.other-i.paid)*100)/100:null;
+const r2=n=>Math.round(n*100)/100;
+const sav=i=>(i.paid!=null&&i.other!=null)?r2(i.other-i.paid):null;
 const sgn=s=>s==null?'':(s>0?'+':s<0?'−':'')+eur(Math.abs(s));
 const cls=s=>s>0?'pos':s<0?'neg':'';
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const fdate=s=>new Date((s||today())+'T12:00:00').toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'});
 
 let S=null;
 try{S=JSON.parse(localStorage.getItem('bespaarbon')||'null')}catch(e){}
 S=S||{receipts:[],last:{store:'',other:''}};
 const save=()=>{try{localStorage.setItem('bespaarbon',JSON.stringify(S))}catch(e){}};
 
-$('#store').value=S.last.store||'';$('#other').value=S.last.other||'';
-['store','other'].forEach(k=>$('#'+k).addEventListener('input',e=>{S.last[k]=e.target.value;save()}));
+const tot=r=>{let p=0,s=0,n=0;r.items.forEach(i=>{if(i.paid!=null)p+=i.paid;const v=sav(i);if(v!=null){s+=v;n++}});return{paid:r2(p),sav:r2(s),n}};
+
+/* ---------- overzicht ---------- */
+function renderList(){
+ let T=0,N=0,B=0,P=0;
+ const rs=[...S.receipts].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ const rows=rs.map(r=>{
+  const t=tot(r);T+=t.sav;N+=t.n;P+=t.paid;if(t.n)B++;
+  const k=r.items.length;
+  return `<div class="rowb" role="button" tabindex="0" data-id="${r.id}"><span class="bn"><b>${esc(r.store||'Bon')}</b><small>${fdate(r.date)}, ${k} ${k===1?'product':'producten'}${r.other?', vs '+esc(r.other):''}</small></span><span class="nums"><span class="amt">${eur(t.paid)}</span>${t.n?`<span class="sv ${cls(t.sav)}">${sgn(t.sav)}</span>`:'<span class="nv">niet vergeleken</span>'}</span></div>`;
+ });
+ $('#list').innerHTML=rows.length?rows.join(''):'<p class="leeg">Nog geen bonnen opgeslagen. Tik op "Nieuwe bon toevoegen".</p>';
+ T=r2(T);
+ const big=$('#tot');big.textContent=(T<0?'−':'')+eur(Math.abs(T));big.className='big '+cls(T);
+ $('#sub').textContent=N?`${N} ${N===1?'product':'producten'} vergeleken op ${B} ${B===1?'bon':'bonnen'}. Totaal besteed: ${eur(r2(P))}`:(rs.length?`${rs.length} ${rs.length===1?'bon':'bonnen'} opgeslagen, nog niets vergeleken`:'Nog niets vergeleken');
+}
+$('#list').addEventListener('click',e=>{const r=e.target.closest('.rowb');if(r)openEd(r.dataset.id)});
+$('#list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('rowb')){e.preventDefault();openEd(e.target.dataset.id)}});
+
+/* ---------- bon-venster ---------- */
+let D=null,isNew=false,dirty=false;
+function openEd(id){
+ const ex=id&&S.receipts.find(r=>r.id===id);
+ isNew=!ex;dirty=false;
+ D=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),store:S.last.store||'',other:S.last.other||'',date:today(),items:[]};
+ $('#edtitle').textContent=isNew?'Nieuwe bon':'Bon bekijken';
+ $('#fstore').value=D.store;$('#fother').value=D.other;$('#fdate').value=D.date;
+ $('#del').hidden=isNew;$('#status').hidden=true;$('#raw').hidden=true;
+ renderItems();
+ $('#ed').hidden=false;$('#ed').querySelector('.edbody').scrollTop=0;
+ document.body.style.overflow='hidden';
+ history.pushState({ed:1},'');
+}
+function hideEd(){$('#ed').hidden=true;document.body.style.overflow='';D=null}
+function closeEd(){if(history.state&&history.state.ed)history.back();else hideEd()}
+addEventListener('popstate',()=>{if(!$('#ed').hidden)hideEd()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ed').hidden)$('#cancel').click()});
+$('#new').onclick=()=>openEd(null);
+$('#cancel').onclick=()=>{if(dirty&&!confirm('Wijzigingen niet opslaan?'))return;closeEd()};
+$('#save').onclick=()=>{
+ D.items=D.items.filter(i=>(i.name&&i.name.trim())||i.paid!=null||i.other!=null);
+ const k=S.receipts.findIndex(r=>r.id===D.id);
+ if(k>=0)S.receipts[k]=D;else S.receipts.unshift(D);
+ S.last={store:D.store,other:D.other};
+ save();renderList();closeEd();
+};
+$('#del').onclick=()=>{if(!confirm('Deze bon verwijderen?'))return;S.receipts=S.receipts.filter(r=>r.id!==D.id);save();renderList();closeEd()};
+[['fstore','store'],['fother','other'],['fdate','date']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{D[k]=e.target.value;dirty=true}));
 
 function itemHTML(i){return `<div class="it" data-i="${i.id}">
- <input class="nm" data-f="name" value="${esc(i.name)}" aria-label="Productnaam">
+ <input class="nm" data-f="name" value="${esc(i.name)}" placeholder="Productnaam" aria-label="Productnaam">
  <label>Betaald (€)<input inputmode="decimal" data-f="paid" value="${fin(i.paid)}"></label>
  <label>Elders (€)<input inputmode="decimal" data-f="other" value="${fin(i.other)}" placeholder="prijs"></label>
  <span class="sv" data-sav="${i.id}"></span>
  <button class="x" data-act="delit" aria-label="Product verwijderen">×</button></div>`}
-
-function recHTML(r){
- const d=new Date(r.date+'T12:00:00').toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'});
- return `<details class="bon" data-r="${r.id}" ${r.open===false?'':'open'}>
- <summary><span class="bn"><b>${esc(r.store||'Bon')}</b><small>${d}${r.other?', vergeleken met '+esc(r.other):''}</small></span><span class="rs" data-rtot="${r.id}"></span></summary>
- <div class="bd">
-  <div class="meta">
-   <label>Gekocht bij<input data-rf="store" value="${esc(r.store)}"></label>
-   <label>Vergeleken met<input data-rf="other" value="${esc(r.other)}"></label>
-   <label>Datum<input type="date" data-rf="date" value="${r.date}"></label>
-  </div>
-  ${r.items.map(itemHTML).join('')}
-  <div class="btns"><button class="alt" data-act="additem">Product toevoegen</button><button class="alt" data-act="delrec">Bon verwijderen</button></div>
- </div></details>`}
-
-function render(){
- $('#bonnen').innerHTML=S.receipts.length?S.receipts.map(recHTML).join(''):'<p class="leeg">Nog geen bonnen. Upload een foto van je bon of voeg producten handmatig toe.</p>';
- update();
+function renderItems(){
+ $('#items').innerHTML=D.items.length?D.items.map(itemHTML).join(''):'<p class="leeg">Nog geen producten. Upload een foto van de bon of voeg een product toe.</p>';
+ edUpdate();
 }
-
-function update(){
- let t=0,n=0,b=0;
- S.receipts.forEach(r=>{
-  let rt=0,rn=0;
-  r.items.forEach(i=>{
-   const s=sav(i),el=document.querySelector(`[data-sav="${i.id}"]`);
-   if(el){el.textContent=sgn(s);el.className='sv '+cls(s)}
-   if(s!=null){rt+=s;rn++}
-  });
-  const re=document.querySelector(`[data-rtot="${r.id}"]`);
-  if(re){re.textContent=rn?sgn(Math.round(rt*100)/100):'';re.className='rs '+cls(rt)}
-  t+=rt;n+=rn;if(rn)b++;
- });
- t=Math.round(t*100)/100;
- const big=$('#tot');big.textContent=(t>0?'':t<0?'−':'')+eur(Math.abs(t));big.className='big '+cls(t);
- $('#sub').textContent=n?`${n} ${n===1?'product':'producten'} vergeleken op ${b} ${b===1?'bon':'bonnen'}${t<0?'. Je was hier duurder uit.':''}`:'Nog niets vergeleken';
+function edUpdate(){
+ D.items.forEach(i=>{const s=sav(i),el=document.querySelector(`[data-sav="${i.id}"]`);if(el){el.textContent=sgn(s);el.className='sv '+cls(s)}});
+ const t=tot(D);$('#sumpaid').textContent=eur(t.paid);
+ const e=$('#sumsav');e.textContent=t.n?sgn(t.sav):'–';e.className=cls(t.sav);
 }
-
-const find=el=>{const r=S.receipts.find(x=>x.id===el.closest('.bon')?.dataset.r);const i=r&&el.closest('.it')?r.items.find(x=>x.id===el.closest('.it').dataset.i):null;return{r,i}};
-
-$('#bonnen').addEventListener('input',e=>{
- const {r,i}=find(e.target);if(!r)return;
- const f=e.target.dataset.f,rf=e.target.dataset.rf;
- if(i&&f)i[f]=f==='name'?e.target.value:num(e.target.value);
- else if(rf)r[rf]=e.target.value;
- save();update();
+$('#items').addEventListener('input',e=>{
+ const row=e.target.closest('.it'),f=e.target.dataset.f;if(!row||!f)return;
+ const i=D.items.find(x=>x.id===row.dataset.i);if(!i)return;
+ i[f]=f==='name'?e.target.value:num(e.target.value);dirty=true;edUpdate();
 });
-$('#bonnen').addEventListener('change',e=>{if(e.target.dataset.rf){const {r}=find(e.target);if(r){render()}}});
-$('#bonnen').addEventListener('toggle',e=>{const r=S.receipts.find(x=>x.id===e.target.dataset?.r);if(r){r.open=e.target.open;save()}},true);
-$('#bonnen').addEventListener('click',e=>{
- const a=e.target.closest('[data-act]');if(!a)return;
- const {r,i}=find(a);if(!r)return;
- if(a.dataset.act==='additem'){r.items.push({id:uid(),name:'',paid:null,other:null});save();render();}
- if(a.dataset.act==='delit'){r.items=r.items.filter(x=>x!==i);save();render();}
- if(a.dataset.act==='delrec'&&confirm('Deze bon verwijderen?')){S.receipts=S.receipts.filter(x=>x!==r);save();render();}
+$('#items').addEventListener('click',e=>{
+ const a=e.target.closest('[data-act="delit"]');if(!a)return;
+ D.items=D.items.filter(x=>x.id!==a.closest('.it').dataset.i);dirty=true;renderItems();
 });
-
-function addReceipt(items){
- const d=new Date(),iso=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
- S.receipts.unshift({id:uid(),store:$('#store').value.trim(),other:$('#other').value.trim(),date:iso,open:true,
-  items:items.length?items:[{id:uid(),name:'',paid:null,other:null}]});
- save();render();
-}
-$('#manual').onclick=()=>addReceipt([]);
+$('#additem').onclick=()=>{
+ D.items.push({id:uid(),name:'',paid:null,other:null});dirty=true;renderItems();
+ const n=$('#items').querySelectorAll('.nm');n[n.length-1].focus();
+};
 
 const SKIP=/totaal|te betalen|pinnen|\bpin\b|betaald|contant|btw|bonus|korting|retour|statiegeld|wisselgeld|kaart|datum|kassa|terminal|saldo|spaarzegel|airmiles|air miles|voordeel|aantal|openingstijd|bedankt|poi:|klantticket/i;
 function parse(text){
@@ -218,6 +247,7 @@ async function prep(file){
  return c;
 }
 
+
 $('#file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  const st=$('#status');st.hidden=false;st.textContent='Bon wordt gelezen…';
@@ -233,9 +263,13 @@ $('#file').onchange=async e=>{
    text=rows(data);items=parse(text);
    if(items.length>=3)break;
   }
+  if(!D)return;
   $('#rawt').textContent=text||'(niets gelezen)';$('#raw').hidden=false;
-  addReceipt(items);
-  st.textContent=items.length?`${items.length} producten gevonden. Controleer namen en prijzen goed, want een cijfer kan verkeerd gelezen zijn. Mist er een product? Voeg het toe met "Product toevoegen".`:'Geen producten herkend. Probeer een scherpere foto die recht van boven is genomen, of voeg producten handmatig toe.';
+  D.items.push(...items);dirty=true;
+  const first=(text.split('\n')[0]||'').trim();
+  if(!D.store&&/^[A-Za-z][A-Za-z .&'-]{1,24}$/.test(first)){D.store=first.charAt(0).toUpperCase()+first.slice(1).toLowerCase();$('#fstore').value=D.store}
+  renderItems();
+  st.textContent=items.length?`${items.length} producten gevonden. Controleer namen en prijzen goed, want een cijfer kan verkeerd gelezen zijn. Vul daarna de prijs van de andere winkel in en tik op Opslaan.`:'Geen producten herkend. Probeer een scherpere foto die recht van boven is genomen, of voeg producten handmatig toe.';
  }catch(err){
   st.textContent='Lezen is mislukt ('+(err&&err.message||err)+'). Voor het eerste gebruik heb je internet nodig. Controleer je verbinding en probeer opnieuw.';
  }
@@ -251,7 +285,7 @@ $('#export').onclick=()=>{
 $('#import').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.receipts))throw 0;
-  if(confirm('Je huidige bonnen worden vervangen door de back-up. Doorgaan?')){S={receipts:d.receipts,last:d.last||{store:'',other:''}};save();render();}
+  if(confirm('Je huidige bonnen worden vervangen door de back-up. Doorgaan?')){S={receipts:d.receipts,last:d.last||{store:'',other:''}};save();renderList();}
  }catch(err){alert('Dit is geen geldige back-up.')}
  e.target.value='';
 };
@@ -261,7 +295,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#install')
 $('#install').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#install').hidden=true};
 
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-render();
+renderList();
 </script>
 </body>
 </html>
