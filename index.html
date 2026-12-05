@@ -173,30 +173,53 @@ function addReceipt(items){
 }
 $('#manual').onclick=()=>addReceipt([]);
 
-const SKIP=/totaal|subtotaal|te betalen|pinnen|\bpin\b|betaald|contant|btw|bonus|korting|retour|statiegeld|wisselgeld|kaart|datum|kassa|terminal|saldo|spaarzegel|airmiles|air miles|voordeel|aantal|artikel|openingstijd|bedankt/i;
+const SKIP=/totaal|te betalen|pinnen|\bpin\b|betaald|contant|btw|bonus|korting|retour|statiegeld|wisselgeld|kaart|datum|kassa|terminal|saldo|spaarzegel|airmiles|air miles|voordeel|aantal|openingstijd|bedankt|poi:|klantticket/i;
 function parse(text){
  const out=[];
  text.split('\n').forEach(l=>{
-  l=l.trim();if(!l||SKIP.test(l))return;
-  const m=l.match(/^(.*?[A-Za-zÀ-ÿ].*?)\s+[€E]?\s*(\d{1,3}[.,]\d{2})\s*[A-Z*]?$/);
+  l=l.trim();
+  if(!l||SKIP.test(l)||/\bkg\b|€\s*\/|^\d+\s*[xX×]/.test(l))return;
+  const m=l.match(/^(.*?[A-Za-zÀ-ÿ].*?)\s+(\d{1,3})\s*[.,]\s*(\d{2})\s*(?:[€E@eC]\s*)?[A-Za-z0-9*]{0,2}$/);
   if(!m)return;
-  const name=m[1].replace(/\s{2,}/g,' ').replace(/^[\s|.\-*]+/,'').trim(),paid=num(m[2]);
+  const name=m[1].replace(/\s{2,}/g,' ').replace(/^[\s|.\-*~]+|[\s~|]+$/g,''),paid=num(m[2]+'.'+m[3]);
   if(name.length>1&&paid>0)out.push({id:uid(),name,paid,other:null});
  });
  return out;
 }
 
+// maakt de foto contrastrijker, dat helpt bij het lezen
+async function prep(file){
+ const bmp=await createImageBitmap(file);
+ const sc=Math.min(1,2200/Math.max(bmp.width,bmp.height));
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+ const x=c.getContext('2d');x.drawImage(bmp,0,0,c.width,c.height);
+ const im=x.getImageData(0,0,c.width,c.height),d=im.data,h=new Uint32Array(256);
+ for(let i=0;i<d.length;i+=4){const g=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)|0;d[i]=g;h[g]++}
+ const n=d.length/4;let lo=0,hi=255,a=0;
+ for(;lo<255&&(a+=h[lo])<n*.02;lo++);a=0;
+ for(;hi>0&&(a+=h[hi])<n*.3;hi--);
+ const r=Math.max(hi-lo,40);
+ for(let i=0;i<d.length;i+=4){const v=Math.max(0,Math.min(255,(d[i]-lo)*255/r));d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+ x.putImageData(im,0,0);
+ return c;
+}
+
 $('#file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  const st=$('#status');st.hidden=false;st.textContent='Bon wordt gelezen…';
+ let w;
  try{
-  const {data}=await Tesseract.recognize(f,'nld',{logger:m=>{if(m.status==='recognizing text')st.textContent='Bon wordt gelezen… '+Math.round(m.progress*100)+'%'}});
+  const img=await prep(f);
+  w=await Tesseract.createWorker('nld',1,{logger:m=>{if(m.status==='recognizing text')st.textContent='Bon wordt gelezen… '+Math.round(m.progress*100)+'%'}});
+  await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+  const {data}=await w.recognize(img);
   const items=parse(data.text);
   addReceipt(items);
-  st.textContent=items.length?`${items.length} producten gevonden. Controleer namen en prijzen en vul de prijs van de andere winkel in.`:'Geen producten herkend. Probeer een scherpere foto, of voeg producten handmatig toe.';
+  st.textContent=items.length?`${items.length} producten gevonden. Controleer namen en prijzen goed, want een cijfer kan verkeerd gelezen zijn. Mist er een product? Voeg het toe met "Product toevoegen".`:'Geen producten herkend. Probeer een scherpere foto die recht van boven is genomen, of voeg producten handmatig toe.';
  }catch(err){
   st.textContent='Lezen is mislukt. Voor het eerste gebruik heb je internet nodig. Controleer je verbinding en probeer opnieuw.';
  }
+ if(w)w.terminate();
  e.target.value='';
 };
 
