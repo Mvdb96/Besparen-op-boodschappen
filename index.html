@@ -71,6 +71,7 @@ button.alt,.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line
       <button class="alt" id="manual">Handmatig toevoegen</button>
     </div>
     <p id="status" hidden></p>
+    <details id="raw" hidden><summary>Wat de app op de bon las</summary><pre id="rawt" style="white-space:pre-wrap;font-size:12px;overflow-x:auto"></pre></details>
   </section>
 
   <div id="bonnen"></div>
@@ -80,6 +81,7 @@ button.alt,.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line
     <button class="alt" id="export">Back-up opslaan</button>
     <label class="btn alt">Back-up laden<input type="file" id="import" accept="application/json"></label>
   </div>
+  <p style="text-align:center;color:var(--mute);font-size:12px;margin-top:16px">Bespaarbon versie 3</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
@@ -187,6 +189,18 @@ function parse(text){
  return out;
 }
 
+// zet de herkende woorden weer op één regel per bonregel, ook als de herkenning kolommen apart las
+function rows(data){
+ const w=(data.words||[]).filter(x=>x.text&&x.text.trim()&&x.bbox);
+ if(!w.length)return data.text||'';
+ const hs=w.map(x=>x.bbox.y1-x.bbox.y0).sort((a,b)=>a-b),mh=hs[hs.length>>1]||20;
+ w.sort((a,b)=>(a.bbox.y0+a.bbox.y1)-(b.bbox.y0+b.bbox.y1));
+ const L=[];
+ w.forEach(x=>{const c=(x.bbox.y0+x.bbox.y1)/2,l=L[L.length-1];
+  if(l&&Math.abs(c-l.c)<mh*.6){l.w.push(x);l.c=(l.c*(l.w.length-1)+c)/l.w.length}else L.push({c,w:[x]})});
+ return L.map(l=>l.w.sort((a,b)=>a.bbox.x0-b.bbox.x0).map(x=>x.text).join(' ')).join('\n');
+}
+
 // maakt de foto contrastrijker, dat helpt bij het lezen
 async function prep(file){
  const bmp=await createImageBitmap(file);
@@ -209,15 +223,21 @@ $('#file').onchange=async e=>{
  const st=$('#status');st.hidden=false;st.textContent='Bon wordt gelezen…';
  let w;
  try{
-  const img=await prep(f);
   w=await Tesseract.createWorker('nld',1,{logger:m=>{if(m.status==='recognizing text')st.textContent='Bon wordt gelezen… '+Math.round(m.progress*100)+'%'}});
-  await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
-  const {data}=await w.recognize(img);
-  const items=parse(data.text);
+  let items=[],text='';
+  const pimg=await prep(f);
+  // pagina-indeling 6 en 4 lezen een bon regel voor regel; de standaard-indeling splitst namen en prijzen
+  for(const [src,psm] of [[pimg,'6'],[pimg,'4'],[f,'6']]){
+   await w.setParameters({tessedit_pageseg_mode:psm});
+   const {data}=await w.recognize(src);
+   text=rows(data);items=parse(text);
+   if(items.length>=3)break;
+  }
+  $('#rawt').textContent=text||'(niets gelezen)';$('#raw').hidden=false;
   addReceipt(items);
   st.textContent=items.length?`${items.length} producten gevonden. Controleer namen en prijzen goed, want een cijfer kan verkeerd gelezen zijn. Mist er een product? Voeg het toe met "Product toevoegen".`:'Geen producten herkend. Probeer een scherpere foto die recht van boven is genomen, of voeg producten handmatig toe.';
  }catch(err){
-  st.textContent='Lezen is mislukt. Voor het eerste gebruik heb je internet nodig. Controleer je verbinding en probeer opnieuw.';
+  st.textContent='Lezen is mislukt ('+(err&&err.message||err)+'). Voor het eerste gebruik heb je internet nodig. Controleer je verbinding en probeer opnieuw.';
  }
  if(w)w.terminate();
  e.target.value='';
